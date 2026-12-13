@@ -4,8 +4,10 @@ using System.Linq;
 using Microsoft.EntityFrameworkCore;
 using TravelGuideCore.Application.Abstractions;
 using TravelGuideCore.Domain;
+using TravelGuideCore.Domain.FromPointModels;
 using TravelGuideCore.Domain.LocationModels;
 using TravelGuideCore.Domain.PlacesByLocations;
+using TravelGuideCore.Domain.RouteDistanceModels;
 
 namespace TravelGuideCore.Application.RecommendedVisits;
 
@@ -129,5 +131,33 @@ public sealed class RecommendedVisitsQueries
         return _context.Visits.Where(w => locationIds.Contains(w.LocationId)).GroupBy(g => g.LocationId)
             .Select(s => new { LocationId = s.Key, Count = s.Count() })
             .ToDictionary(k => k.LocationId, v => v.Count);
+    }
+
+    //სიის საწყისი წერტილები: მხოლოდ მდებარეობიანი საწყისი წერტილები (მარშრუტები მხოლოდ მათგან ითვლება),
+    //სახელით დალაგებული. ჩანაწერები ცვლილებისთვის არ იტვირთება
+    public List<FromPointModel> GetFromPointsWithLocation()
+    {
+        return
+        [
+            .. _context.FromPoints.AsNoTracking().Include(i => i.LocationNavigation)
+                .Where(w => w.LocationNavigation != null).OrderBy(o => o.Name).ThenBy(o => o.FromPointId)
+        ];
+    }
+
+    //საწყისი წერტილის მდებარეობა სიის მოთხოვნისთვის; null, თუ ასეთი წერტილი არ არის ან მდებარეობა არ აქვს
+    public LocationModel? GetFromPointLocation(int fromPointId)
+    {
+        return _context.FromPoints.AsNoTracking().Where(w => w.FromPointId == fromPointId)
+            .Select(s => s.LocationNavigation).SingleOrDefault();
+    }
+
+    //საწყისი ლოკაციიდან მოცემულ ლოკაციებამდე დათვლილი მარშრუტები საბოლოო ლოკაციის იდენტიფიკატორით
+    //(GetNearestPlaces ჩანაწერებს უბრუნებს და არა გზის დროს/მანძილს). დაუთვლელი მარშრუტის ლოკაცია
+    //ლექსიკონში არ ჩნდება; წყვილი (საწყისი, საბოლოო) უნიკალურია, ამიტომ გასაღები არ მეორდება
+    public Dictionary<int, RouteDistanceModel> GetRouteDistances(int startLocationId, List<int> endLocationIds)
+    {
+        return _context.RouteDistances.AsNoTracking()
+            .Where(w => w.StartLocationId == startLocationId && endLocationIds.Contains(w.EndLocationId))
+            .ToDictionary(k => k.EndLocationId);
     }
 }
