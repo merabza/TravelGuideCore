@@ -8,6 +8,8 @@
         <Project Path="../SystemTools/SystemTools.SharedKernel/SystemTools.SharedKernel.csproj" />
         <Project Path="../SystemTools/SystemTools.SystemToolsShared/SystemTools.SystemToolsShared.csproj" />
     </Folder>
+    <Project Path="TravelGuideCore.Application/TravelGuideCore.Application.csproj" />
     <Project Path="TravelGuideCore.Application.Abstractions/TravelGuideCore.Application.Abstractions.csproj" />
     <Project Path="TravelGuideCore.Domain/TravelGuideCore.Domain.csproj" />
+    <Project Path="TravelGuideCore.Tests/TravelGuideCore.Tests.csproj" />
 </Solution>

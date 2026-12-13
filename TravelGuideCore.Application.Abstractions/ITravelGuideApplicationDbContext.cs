@@ -5,6 +5,7 @@ using TravelGuideCore.Domain.CategoryModels;
 using TravelGuideCore.Domain.DistancesByPlaces;
 using TravelGuideCore.Domain.FromPointModels;
 using TravelGuideCore.Domain.LocationModels;
+using TravelGuideCore.Domain.MinDistanceTimeModels;
 using TravelGuideCore.Domain.MonthModels;
 using TravelGuideCore.Domain.MotorcycleModels;
 using TravelGuideCore.Domain.MunicipalityModels;
@@ -50,6 +51,7 @@ public interface ITravelGuideApplicationDbContext
     DbSet<VisitModel> Visits { get; }
     DbSet<VisitImage> VisitImages { get; }
     DbSet<RouteDistanceModel> RouteDistances { get; }
+    DbSet<MinDistanceTimeModel> MinDistanceTimes { get; }
 
     int SaveChanges();
     IDbContextTransaction BeginTransaction();
